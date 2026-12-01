@@ -1,11 +1,21 @@
 # OrbitFolder
 
 ![license](https://img.shields.io/badge/license-MIT-blue)
+![release](https://img.shields.io/github/v/release/hongzhang-guo/OrbitFolder)
 ![platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-lightgrey)
 ![tauri](https://img.shields.io/badge/Tauri-v2-24C8DB)
 ![vue](https://img.shields.io/badge/Vue-3-42b883)
 
 面向 Windows 的 iOS 风格圆形悬浮目录启动器。以一个常驻屏幕边缘的极简悬浮球为入口，点击后围绕球心弹性展开收藏的常用目录，点文件夹继续下钻、点文件直接打开，把「打开某个常用目录」压缩成一次点击加一次位移。
+
+## 下载安装
+
+不想编译的话，直接到 [Releases](https://github.com/hongzhang-guo/OrbitFolder/releases/latest) 下载安装包：
+
+- `OrbitFolder_x.y.z_x64-setup.exe`：**推荐**，双击安装，自动创建开始菜单项与卸载入口
+- `OrbitFolder_x.y.z_x64_en-US.msi`：需要通过组策略或系统管理工具批量部署时使用
+
+当前版本未做代码签名，首次运行若出现「Windows 已保护你的电脑」，点 **更多信息 → 仍要运行** 即可。想从源码构建，见下方 [开发环境](#开发环境)。
 
 ## 演示
 
