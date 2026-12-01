@@ -21,6 +21,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'select', item: MenuItemModel): void
   (e: 'context', payload: { item: MenuItemModel; x: number; y: number }): void
+  (e: 'dragout', item: MenuItemModel): void
   (e: 'close'): void
 }>()
 
@@ -139,6 +140,7 @@ onBeforeUnmount(() => {
         :phase="phase"
         @select="emit('select', $event)"
         @context="emit('context', $event)"
+        @dragout="emit('dragout', $event)"
       />
 
       <div v-if="pageCount > 1" class="pager">
@@ -213,13 +215,14 @@ onBeforeUnmount(() => {
 .hint {
   position: absolute;
   transform: translate(-50%, 0);
-  padding: 6px 12px;
+  padding: 7px 14px;
   border-radius: 999px;
-  font-size: 10.5px;
-  line-height: 1.2;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
   max-width: 300px;
   text-align: center;
-  color: var(--text-secondary);
+  color: var(--text-label);
   background: var(--pill-bg);
   border: 1px solid var(--pill-border);
   box-shadow: var(--pill-shadow);

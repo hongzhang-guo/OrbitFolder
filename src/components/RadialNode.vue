@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { MenuItemModel } from '../types'
 import { ICONS } from '../utils/icons'
 
@@ -17,6 +17,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'select', item: MenuItemModel): void
   (e: 'context', payload: { item: MenuItemModel; x: number; y: number }): void
+  (e: 'dragout', item: MenuItemModel): void
 }>()
 
 const wrapperStyle = computed(() => ({
@@ -27,17 +28,88 @@ const wrapperStyle = computed(() => ({
 
 const glyph = computed(() => ICONS[props.item.icon])
 
-/** 最多 6~8 个字符，超出截断 */
-const label = computed(() => {
-  const raw = props.item.label
-  return raw.length > 7 ? `${raw.slice(0, 7)}…` : raw
-})
+/** 原生图标加载失败（协议不可用 / 无权限）时回退到内置 SVG */
+const nativeFailed = ref(false)
+watch(
+  () => props.item.iconUrl,
+  () => {
+    nativeFailed.value = false
+  },
+)
+const useNativeIcon = computed(() => Boolean(props.item.iconUrl) && !nativeFailed.value)
+
+/**
+ * 圆托的有效宽度只有中间一条弦，按"半角单位"截断才稳：
+ * 中日韩字符记 2 个单位、ASCII 记 1 个单位，默认上限 10 个单位。
+ */
+const CJK = /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFF60\u3000-\u303F]/
+
+function clampLabel(raw: string, maxUnits = 10): string {
+  let units = 0
+  let out = ''
+  for (const ch of raw) {
+    const w = CJK.test(ch) ? 2 : 1
+    if (units + w > maxUnits) return `${out}…`
+    units += w
+    out += ch
+  }
+  return out
+}
+
+/** 标签按显示宽度截断，避免长英文名把圆托撑破 */
+const label = computed(() => clampLabel(props.item.label))
 
 /** 节点位于锚点下方时把完整名胶囊放到上方，避免越出窗口 */
 const capsuleBelow = computed(() => Math.sin((props.angle * Math.PI) / 180) < 0.25)
 
 function onContext(event: MouseEvent) {
   emit('context', { item: props.item, x: event.clientX, y: event.clientY })
+}
+
+/* —— 向外拖拽文件 ——
+   只有文件节点可拖出；位移超过阈值才触发，避免与点击 / 右键冲突。
+   一旦交给系统 OLE 拖拽，WebView 就收不到 pointerup，所以用 suppressClick
+   吞掉拖拽结束后可能补发的那一次 click。 */
+const DRAG_OUT_THRESHOLD = 6
+
+let pressX = 0
+let pressY = 0
+let pressed = false
+let dragging = false
+let suppressClick = false
+
+function onPointerDown(event: PointerEvent) {
+  if (event.button !== 0 || props.item.kind !== 'file') return
+  pressed = true
+  dragging = false
+  pressX = event.clientX
+  pressY = event.clientY
+}
+
+function onPointerMove(event: PointerEvent) {
+  if (!pressed || dragging) return
+  if (Math.hypot(event.clientX - pressX, event.clientY - pressY) < DRAG_OUT_THRESHOLD) return
+  dragging = true
+  suppressClick = true
+  emit('dragout', props.item)
+}
+
+function endPress() {
+  pressed = false
+  dragging = false
+}
+
+/** 指针移出节点只打断"按下"状态；已交给系统的拖拽不能在这里复位 */
+function onPointerLeave() {
+  if (!dragging) pressed = false
+}
+
+function onSelect() {
+  if (suppressClick) {
+    suppressClick = false
+    return
+  }
+  emit('select', props.item)
 }
 </script>
 
@@ -47,11 +119,27 @@ function onContext(event: MouseEvent) {
     :class="[`is-${props.phase}`, { 'is-action': props.item.kind === 'action' }]"
     :style="wrapperStyle"
     data-node
-    @click.stop="emit('select', props.item)"
+    draggable="false"
+    @click.stop="onSelect"
     @contextmenu.stop.prevent="onContext"
+    @pointerdown="onPointerDown"
+    @pointermove="onPointerMove"
+    @pointerup="endPress"
+    @pointercancel="endPress"
+    @pointerleave="onPointerLeave"
+    @dragstart.prevent
   >
     <div class="node__tile">
+      <img
+        v-if="useNativeIcon"
+        class="node__img"
+        :src="props.item.iconUrl"
+        alt=""
+        draggable="false"
+        @error="nativeFailed = true"
+      />
       <svg
+        v-else
         class="node__icon"
         viewBox="0 0 24 24"
         fill="none"
@@ -89,7 +177,7 @@ function onContext(event: MouseEvent) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   color: var(--text-primary);
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
@@ -109,18 +197,28 @@ function onContext(event: MouseEvent) {
 .node__icon {
   width: var(--node-icon);
   height: var(--node-icon);
-  opacity: 0.9;
+  opacity: 0.92;
   flex: none;
 }
 
+.node__img {
+  width: var(--node-icon);
+  height: var(--node-icon);
+  object-fit: contain;
+  flex: none;
+  image-rendering: -webkit-optimize-contrast;
+  pointer-events: none;
+}
+
 .node__label {
-  font-size: 9.5px;
-  font-weight: 500;
-  line-height: 1.1;
-  max-width: 54px;
-  padding: 0 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0;
+  max-width: 58px;
+  padding: 0 2px;
   text-align: center;
-  color: var(--text-secondary);
+  color: var(--text-label);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -182,16 +280,16 @@ function onContext(event: MouseEvent) {
   left: 50%;
   bottom: calc(100% + 8px);
   transform: translate(-50%, 4px) scale(0.94);
-  max-width: 190px;
-  padding: 5px 10px;
+  max-width: 210px;
+  padding: 6px 11px;
   border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 500;
+  font-size: 11.5px;
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--text-primary);
+  color: var(--text-label);
   background: var(--pill-bg);
   border: 1px solid var(--pill-border);
   box-shadow: var(--pill-shadow);

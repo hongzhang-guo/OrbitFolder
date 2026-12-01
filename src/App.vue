@@ -103,10 +103,20 @@ const menuItems = computed<MenuItemModel[]>(() => {
     isDir: entry.is_dir,
     ext: entry.ext,
     icon: iconFor(entry.ext, entry.is_dir),
+    // 文件走系统原生图标；文件夹保留统一风格的 SVG，避免整圈五颜六色
+    iconUrl: entry.is_dir ? undefined : sysiconUrl(entry.path),
   }))
   if (currentLevel.value.isRoot) list.push(ADD_ACTION)
   return list
 })
+
+/**
+ * sysicon 协议地址：Windows 下 Tauri 把自定义 scheme 映射成
+ * `http://<scheme>.localhost`，取不到时返回 404，前端自动回退 SVG。
+ */
+function sysiconUrl(path: string) {
+  return `http://sysicon.localhost/?path=${encodeURIComponent(path)}`
+}
 
 const hint = computed(() => {
   if (loading.value) return ''
@@ -210,6 +220,16 @@ function onOrbActivate() {
   void goBack()
 }
 
+/** 全局快捷键 / 托盘「呼出」：已展开则收起，未展开则就地展开 */
+function onSummon() {
+  bumpActivity()
+  if (phase.value === 'expanded') {
+    void collapse()
+    return
+  }
+  void expand()
+}
+
 async function goBack() {
   const popped = await back()
   if (!popped) await collapse()
@@ -296,6 +316,16 @@ async function onSelect(item: MenuItemModel) {
     await invoke('open_path', { path: item.path })
   } catch (err) {
     pushToast(errText(err))
+  }
+}
+
+/** 把文件节点拖出到资源管理器 / 其他程序（原生 OLE 拖拽） */
+async function onNodeDragOut(item: MenuItemModel) {
+  if (item.kind !== 'file') return
+  try {
+    await invoke('start_file_drag', { paths: [item.path] })
+  } catch (err) {
+    pushToast(`拖出失败：${errText(err)}`)
   }
 }
 
@@ -415,6 +445,7 @@ onMounted(async () => {
     unlisteners.push(await listen('orb-blur', onBlur))
     unlisteners.push(await listen('tray-add-folder', () => void pickFolders()))
     unlisteners.push(await listen('orb-reset', () => bumpActivity()))
+    unlisteners.push(await listen('orb-summon', () => onSummon()))
     unlisteners.push(
       await listen<{ paths?: string[] }>('tauri://drag-drop', (event) => void onDragDrop(event.payload)),
     )
@@ -456,6 +487,7 @@ onBeforeUnmount(() => {
       :closing="collapsing"
       @select="onSelect"
       @context="onNodeContext"
+      @dragout="onNodeDragOut"
       @close="collapse"
     />
 
@@ -504,9 +536,10 @@ onBeforeUnmount(() => {
   max-width: 92%;
   padding: 7px 14px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1.3;
-  color: var(--text-primary);
+  color: var(--text-label);
   background: var(--pill-bg);
   border: 1px solid var(--pill-border);
   box-shadow: var(--pill-shadow);

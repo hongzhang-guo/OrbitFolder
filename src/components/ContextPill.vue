@@ -14,8 +14,8 @@ const emit = defineEmits<{
   (e: 'close'): void
 }>()
 
-const WIDTH = 152
-const ROW = 30
+const WIDTH = 172
+const ROW = 32
 const PAD = 12
 
 /** 贴近窗口边缘时向内钳制，保证胶囊完整可见 */
@@ -86,11 +86,11 @@ onBeforeUnmount(() => {
 }
 
 .pill__title {
-  padding: 4px 8px 5px;
-  font-size: 9.5px;
+  padding: 4px 9px 6px;
+  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--text-tertiary);
+  letter-spacing: 0.03em;
+  color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -103,12 +103,13 @@ onBeforeUnmount(() => {
 }
 
 .pill__row {
-  height: 28px;
-  padding: 0 9px;
+  height: 30px;
+  padding: 0 10px;
   border-radius: 8px;
   text-align: left;
-  font-size: 11.5px;
-  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-label);
   transition: background 120ms var(--ease-out);
 }
 

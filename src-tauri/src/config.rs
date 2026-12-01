@@ -79,7 +79,22 @@ pub fn load(app: &AppHandle) -> AppConfig {
             }
         }
     }
+    // 老版本落盘的路径可能带 `\\?\` 前缀，读入时统一清洗，避免界面上显示得很丑
+    for dir in &mut cfg.pinned_dirs {
+        dir.path = strip_verbatim(&dir.path);
+    }
     cfg
+}
+
+/// 去掉 Windows `\\?\` 长路径前缀（UNC 还原成 `\\server\share`）
+fn strip_verbatim(path: &str) -> String {
+    if let Some(rest) = path.strip_prefix(r"\\?\UNC\") {
+        return format!(r"\\{rest}");
+    }
+    if let Some(rest) = path.strip_prefix(r"\\?\") {
+        return rest.to_string();
+    }
+    path.to_string()
 }
 
 /// 落盘配置。

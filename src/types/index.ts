@@ -88,6 +88,8 @@ export interface MenuItemModel {
   isDir: boolean
   ext: string
   icon: IconKey
+  /** Phase 2：Windows 原生图标地址（sysicon 协议），加载失败时回退到 icon */
+  iconUrl?: string
 }
 
 export type PillActionId =

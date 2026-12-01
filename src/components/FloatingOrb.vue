@@ -54,9 +54,20 @@ const glyph = computed(() => {
   return ICONS.back
 })
 
+/** 球体只有 48px，中心名最多占 8 个半角单位（4 个汉字或 8 个 ASCII） */
+const CJK = /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFF60\u3000-\u303F]/
+
 const shortLabel = computed(() => {
   const text = props.label ?? ''
-  return text.length > 6 ? `${text.slice(0, 6)}…` : text
+  let units = 0
+  let out = ''
+  for (const ch of text) {
+    const w = CJK.test(ch) ? 2 : 1
+    if (units + w > 8) return `${out}…`
+    units += w
+    out += ch
+  }
+  return out
 })
 
 function clearResetTimer() {
@@ -228,16 +239,16 @@ function onPointerUp() {
 }
 
 .orb__name {
-  font-size: 8.5px;
-  line-height: 1.05;
+  font-size: 10px;
+  line-height: 1.08;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  max-width: 40px;
+  letter-spacing: 0;
+  max-width: 44px;
   text-align: center;
+  color: var(--text-label);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  opacity: 0.85;
 }
 
 /* —— 状态 —— */

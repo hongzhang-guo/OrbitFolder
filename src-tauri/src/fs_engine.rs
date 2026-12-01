@@ -134,6 +134,21 @@ pub fn reveal_in_explorer(app: tauri::AppHandle, path: String) -> Result<(), Str
         .map_err(|e| format!("定位失败：{e}"))
 }
 
+/// canonicalize 在 Windows 上会带出 `\\?\` 前缀，资源管理器与
+/// `explorer /select,` 对它有兼容问题（也会在界面上显示得很丑），
+/// 所以本地盘统一去掉前缀，UNC 路径还原成 `\\server\share`。
+fn normalize_dir(dir: &Path) -> PathBuf {
+    let canonical = dir.canonicalize().unwrap_or_else(|_| dir.to_path_buf());
+    let text = canonical.to_string_lossy().to_string();
+    if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
+        return PathBuf::from(format!(r"\\{rest}"));
+    }
+    if let Some(rest) = text.strip_prefix(r"\\?\") {
+        return PathBuf::from(rest.to_string());
+    }
+    canonical
+}
+
 /// 把拖入的路径中有意义的文件夹收进收藏（文件则取其父目录）。
 /// 返回去重后的最新配置。
 #[tauri::command]
@@ -153,7 +168,7 @@ pub fn add_pinned_dirs(
             continue;
         };
 
-        let dir = dir.canonicalize().unwrap_or(dir);
+        let dir = normalize_dir(&dir);
         let canonical = dir.to_string_lossy().to_string();
         if config.pinned_dirs.iter().any(|d| d.path == canonical) {
             continue;
