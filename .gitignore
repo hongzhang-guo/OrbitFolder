@@ -1,7 +1,36 @@
+# 依赖
 node_modules/
 dist/
+dist-ssr/
+.vite/
+*.local
+
+# Rust / Tauri 构建产物
 src-tauri/target/
+src-tauri/WixTools/
 src-tauri/gen/schemas/
-.DS_Store
+
+# 本地打包输出（手动复制出的可执行文件）
+bin/
+
+# 环境变量与日志
+.env
+.env.*
 *.log
+npm-debug.log*
+yarn-error.log*
+
+# 编辑器与系统垃圾
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.suo
+*.user
+
+# 本地工具与协作目录
 .workbuddy/
+
+# 本地执行提示词，不作为开源内容发布
+orbitfolder_agent.md

@@ -37,6 +37,10 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "publisher": "hongzhang-guo",
+    "copyright": "Copyright © 2026 hongzhang-guo",
+    "shortDescription": "iOS 风格的 Windows 圆形悬浮目录启动器",
+    "longDescription": "以常驻屏幕边缘的悬浮球为入口，点击后围绕球心展开收藏的常用目录，支持多级下钻、滚轮翻页、拖入收藏与拖出文件。",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

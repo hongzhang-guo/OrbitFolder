@@ -1,8 +1,12 @@
 [package]
 name = "orbit-folder"
 version = "0.1.0"
-description = "OrbitFolder - iOS 风格圆形悬浮目录启动器"
-authors = ["OrbitFolder"]
+description = "OrbitFolder - 面向 Windows 的 iOS 风格圆形悬浮目录启动器"
+authors = ["hongzhang-guo"]
+license = "MIT"
+repository = "https://github.com/hongzhang-guo/OrbitFolder"
+homepage = "https://github.com/hongzhang-guo/OrbitFolder"
+readme = "../README.md"
 edition = "2021"
 rust-version = "1.77"
 

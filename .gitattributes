@@ -1,0 +1,13 @@
+# 统一换行符，避免 Windows 克隆后全仓库出现 CRLF 噪声
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 二进制资源
+*.png binary
+*.ico binary
+*.gif binary
+*.jpg binary
+*.webp binary
+*.exe binary

@@ -2,6 +2,22 @@
   "name": "orbit-folder",
   "private": true,
   "version": "0.1.0",
+  "description": "iOS 风格的 Windows 圆形悬浮目录启动器",
+  "author": "hongzhang-guo",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hongzhang-guo/OrbitFolder.git"
+  },
+  "homepage": "https://github.com/hongzhang-guo/OrbitFolder",
+  "keywords": [
+    "tauri",
+    "vue",
+    "rust",
+    "windows",
+    "radial-menu",
+    "launcher"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite",
